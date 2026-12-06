@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111827" />
+
+    <title>Minimal PWA</title>
+    <meta name="description" content="A minimal dependency-free Progressive Web App." />
+
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        margin: 0;
+        padding: 24px;
+        line-height: 1.4;
+      }
+      .card {
+        max-width: 720px;
+        margin: 0 auto;
+        border: 1px solid rgba(127, 127, 127, 0.35);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      button {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(127, 127, 127, 0.5);
+        background: transparent;
+        cursor: pointer;
+      }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .muted { opacity: 0.8; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Minimal PWA</h1>
+      <p class="muted">Dependency-free: plain HTML/CSS/JS + a Service Worker.</p>
+
+      <p>Status: <strong id="status">loading…</strong></p>
+      <button id="ping" type="button">Ping cache</button>
+
+      <hr />
+      <p class="muted">
+        Install tip: in Chrome/Edge use <em>Install</em> in the address bar menu.
+      </p>
+      <p class="muted">Service Worker scope: <code id="scope">n/a</code></p>
+    </main>
+
+    <script>
+      const statusEl = document.getElementById('status');
+      const scopeEl = document.getElementById('scope');
+
+      function setStatus(msg) {
+        statusEl.textContent = msg;
+      }
+
+      // Register service worker
+      (async () => {
+        if (!('serviceWorker' in navigator)) {
+          setStatus('Service Worker not supported in this browser.');
+          return;
+        }
+
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js');
+          setStatus('Ready (Service Worker registered).');
+          scopeEl.textContent = reg.scope;
+        } catch (err) {
+          console.error(err);
+          setStatus('Service Worker registration failed. See console.');
+        }
+      })();
+
+      // Small demo action: fetch the app shell (should be served from cache after first load)
+      document.getElementById('ping').addEventListener('click', async () => {
+        try {
+          const res = await fetch('./');
+          setStatus('Fetched app shell: ' + res.status);
+        } catch {
+          setStatus('Fetch failed (offline and not cached?).');
+        }
+      });
+    </script>
+  </body>
+</html>
